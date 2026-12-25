@@ -1,0 +1,25 @@
+# Private household data
+data/raw/
+data/processed/
+
+# Credentials and secrets
+.env
+.env.*
+credentials.json
+secrets/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+
+# Frontend
+node_modules/
+dist/
