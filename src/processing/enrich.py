@@ -241,7 +241,7 @@ def enrich_data(
     ].dt.tz_convert(LOCAL_TIMEZONE)
 
     enriched["local_hour"] = local_time.dt.hour
-    enriched["day_of_week"] = local_time.dt.dayofweek
+    enriched["day_of_week"] = local_time.dt.day_of_week
     enriched["month"] = local_time.dt.month
 
     enriched["is_weekend"] = (
