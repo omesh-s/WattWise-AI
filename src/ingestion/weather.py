@@ -4,16 +4,17 @@ import csv
 import json
 import logging
 import math
-import os
+
 
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+
 
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from src.storage import atomic_write
 
 API_URL = "https://archive-api.open-meteo.com/v1/archive"
 MODEL = "era5_land"
@@ -194,36 +195,6 @@ def parse_weather(
     )
 
     return rows
-
-
-def atomic_write(output: Path, serializer) -> None:
-    output = Path(output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-
-    temp_path = None
-
-    try:
-        with NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            newline="",
-            dir=output.parent,
-            suffix=".tmp",
-            delete=False
-        ) as file:
-
-            temp_path = Path(file.name)
-
-            serializer(file)
-
-            file.flush()
-            os.fsync(file.fileno())
-
-        os.replace(temp_path, output)
-
-    finally:
-        if temp_path is not None:
-            temp_path.unlink(missing_ok=True)
 
 
 def write_weather(rows: list[dict], output: Path) -> None:
