@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import os
+from tempfile import NamedTemporaryFile
 
 LOCAL = ZoneInfo("America/Chicago")
 UTC = timezone.utc
@@ -117,29 +119,49 @@ def load_directory(directory):
     return readings
 
 
+
 def write_csv(readings, output):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
 
-    with output.open(
-        "w", newline="", encoding="utf-8"
-    ) as file:
-        writer = csv.writer(file)
+    temp_path = None
 
-        writer.writerow([
-            "timestamp_utc",
-            "timestamp_local",
-            "energy_kwh",
-            "average_power_kw"
-        ])
+    try:
+        with NamedTemporaryFile(
+            mode="w",
+            newline="",
+            encoding="utf-8",
+            dir=output.parent,
+            prefix=f".{output.name}.",
+            suffix=".tmp",
+            delete=False
+        ) as file:
+            temp_path = Path(file.name)
+            writer = csv.writer(file)
 
-        for timestamp, kwh in readings:
             writer.writerow([
-                timestamp.isoformat(),
-                timestamp.astimezone(LOCAL).isoformat(),
-                kwh,
-                kwh * 4
+                "timestamp_utc",
+                "timestamp_local",
+                "energy_kwh",
+                "average_power_kw"
             ])
+
+            for timestamp, kwh in readings:
+                writer.writerow([
+                    timestamp.isoformat(),
+                    timestamp.astimezone(LOCAL).isoformat(),
+                    kwh,
+                    kwh * 4
+                ])
+
+            file.flush()
+            os.fsync(file.fileno())
+
+        os.replace(temp_path, output)
+
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
 
 def main():
